@@ -3,35 +3,66 @@
 #include <iostream>
 #include <string>
 
-int main(int argc, char** argv) {
-    std::string input;
-    if (argc >= 2) {
-        input = argv[1];
-        for (int i = 2; i < argc; ++i) {
-            input += ' ';
-            input += argv[i];
-        }
-    } else {
-        std::getline(std::cin, input);
+static std::string join_args(int argc, char** argv, int start_idx) {
+    std::string s;
+    for (int i = start_idx; i < argc; ++i) {
+        if (i > start_idx) s += ' ';
+        s += argv[i];
     }
+    return s;
+}
 
+int main(int argc, char** argv) {
     try {
-        std::string morse = morsecrypt::to_morse(input);
-        std::string cipher = morsecrypt::prime_shuffle(morse);
+        // Usage:
+        //   morsecrypt_demo.exe encrypt "<mesage to encrypt>"
+        //   morsecrypt_demo.exe decrypt "<ciphertext>"
+        //   morsecrypt_demo.exe morse "<morse tokens with / for spaces>"
+        //
+        // If no mode is given, defaults to encrypting the whole input line.
 
-        std::cout << "Plaintext: " << input << "\n";
-        std::cout << "Morse:     " << morse << "\n";
-        std::cout << "Cipher:    " << cipher << "\n";
+        if (argc >= 2) {
+            std::string mode = argv[1];
 
-        std::string recovered_morse = morsecrypt::prime_unshuffle(cipher);
-        std::string recovered_text  = morsecrypt::from_morse(recovered_morse);
+            if (mode == "morse") {
+                if (argc < 3) {
+                    std::cerr << "Usage: morsecrypt_demo.exe morse \"<morse>\"\n";
+                    return 1;
+                }
+                std::string morse = join_args(argc, argv, 2);
+                std::cout << morsecrypt::from_morse(morse) << "\n";
+                return 0;
+            }
 
-        std::cout << "Unshuffle: " << recovered_morse << "\n";
-        std::cout << "Decoded:   " << recovered_text << "\n";
+            if (mode == "decrypt") {
+                if (argc < 3) {
+                    std::cerr << "Usage: morsecrypt_demo.exe decrypt \"<ciphertext>\"\n";
+                    return 1;
+                }
+                std::string cipher = join_args(argc, argv, 2);
+                std::cout << morsecrypt::decrypt_to_text(cipher) << "\n";
+                return 0;
+            }
+
+            if (mode == "encrypt") {
+                if (argc < 3) {
+                    std::cerr << "Usage: morsecrypt_demo.exe encrypt \"<plaintext>\"\n";
+                    return 1;
+                }
+                std::string text = join_args(argc, argv, 2);
+                std::cout << morsecrypt::encrypt(text) << "\n";
+                return 0;
+            }
+        }
+
+        // Default: read a line and encrypt
+        std::string input;
+        std::getline(std::cin, input);
+        std::cout << morsecrypt::encrypt(input) << "\n";
+        return 0;
+
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
         return 1;
     }
-
-    return 0;
 }
