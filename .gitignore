@@ -1,0 +1,21 @@
+# Build output
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.vcxproj*
+*.sln
+*.dir/
+
+# VS Code
+.vscode/
+
+# Compiled binaries / intermediates
+*.exe
+*.dll
+*.lib
+*.pdb
+*.obj
+
+# OS junk
+.DS_Store
